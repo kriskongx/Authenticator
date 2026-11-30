@@ -215,6 +215,28 @@
         </div>
       </section>
 
+      <section class="subpage-section">
+        <div class="subpage-section-head">
+          <div class="subpage-section-title">{{ i18n.ui_diagnostics }}</div>
+        </div>
+        <div class="subpage-list-card settings-list">
+          <button
+            type="button"
+            class="subpage-row settings-row"
+            data-test="open-logs"
+            :title="i18n.ui_logs_title"
+            @click="showInfo('LogPage')"
+          >
+            <span class="subpage-row-icon"><IconBars /></span>
+            <span class="subpage-row-copy">
+              <span class="subpage-row-title">{{ i18n.ui_logs_title }}</span>
+              <span class="subpage-row-desc">{{ i18n.ui_logs_row_desc }}</span>
+            </span>
+            <IconArrowLeft class="subpage-row-arrow" />
+          </button>
+        </div>
+      </section>
+
       <div id="version">{{ i18n.ui_version }} {{ version }}</div>
     </div>
   </div>

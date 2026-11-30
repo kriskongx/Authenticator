@@ -394,7 +394,7 @@
     "description": "Backup success message"
   },
   "webdav_backup_failure": {
-    "message": "备份失败，请重试。",
+    "message": "备份失败，请重试。详情见「设置 → 操作日志」。",
     "description": "Backup failure message"
   },
   "webdav_restore_success": {
@@ -402,7 +402,7 @@
     "description": "Restore success message"
   },
   "webdav_restore_failure": {
-    "message": "恢复失败，请重试。",
+    "message": "恢复失败，请检查备份文件。详情见「设置 → 操作日志」。",
     "description": "Restore failure message"
   },
   "webdav_clear_before_restore": {
@@ -2140,5 +2140,141 @@
   "backup_failed_locked": {
     "message": "密码库未解锁，无法生成加密备份。",
     "description": "Backup skipped because the vault is locked."
+  },
+  "ui_diagnostics": {
+    "message": "诊断",
+    "description": "Diagnostics section title."
+  },
+  "ui_logs_title": {
+    "message": "操作日志",
+    "description": "Operation log page title."
+  },
+  "ui_logs_subtitle": {
+    "message": "备份、恢复、导入导出与解锁的详细记录。",
+    "description": "Operation log page subtitle."
+  },
+  "ui_logs_section": {
+    "message": "最近记录",
+    "description": "Log list section title."
+  },
+  "ui_logs_row_desc": {
+    "message": "查看备份、恢复等操作的具体失败原因",
+    "description": "Preferences row description."
+  },
+  "ui_logs_count": {
+    "message": "共 {count} 条",
+    "description": "Log entry count."
+  },
+  "ui_logs_empty": {
+    "message": "还没有记录。做一次备份、恢复或导入后再回来看看。",
+    "description": "Empty state."
+  },
+  "ui_logs_refresh": {
+    "message": "刷新",
+    "description": "Refresh the log."
+  },
+  "ui_logs_copy": {
+    "message": "复制",
+    "description": "Copy the log."
+  },
+  "ui_logs_clear": {
+    "message": "清空",
+    "description": "Clear the log."
+  },
+  "ui_logs_clear_confirm": {
+    "message": "清空全部操作日志？清空后无法恢复。",
+    "description": "Clear confirmation."
+  },
+  "ui_logs_cleared": {
+    "message": "日志已清空",
+    "description": "Cleared toast."
+  },
+  "ui_logs_copied": {
+    "message": "日志已复制到剪贴板",
+    "description": "Copied toast."
+  },
+  "ui_logs_copy_failed": {
+    "message": "复制失败，请重试",
+    "description": "Copy failure toast."
+  },
+  "ui_logs_scope_backup": {
+    "message": "备份",
+    "description": "Log scope label."
+  },
+  "ui_logs_scope_restore": {
+    "message": "恢复",
+    "description": "Log scope label."
+  },
+  "ui_logs_scope_import": {
+    "message": "导入",
+    "description": "Log scope label."
+  },
+  "ui_logs_scope_export": {
+    "message": "导出",
+    "description": "Log scope label."
+  },
+  "ui_logs_scope_webdav": {
+    "message": "WebDAV",
+    "description": "Log scope label."
+  },
+  "ui_logs_scope_auth": {
+    "message": "解锁",
+    "description": "Log scope label."
+  },
+  "ui_logs_scope_local_import": {
+    "message": "本地导入",
+    "description": "Log scope label."
+  },
+  "ui_logs_scope_api": {
+    "message": "接口",
+    "description": "Log scope label."
+  },
+  "ui_logs_scope_app": {
+    "message": "应用",
+    "description": "Log scope label."
+  },
+  "ui_logs_state_ok": {
+    "message": "成功",
+    "description": "Operation log outcome label."
+  },
+  "ui_logs_state_failed": {
+    "message": "失败",
+    "description": "Operation log outcome label."
+  },
+  "ui_logs_state_skipped": {
+    "message": "已跳过",
+    "description": "Operation log outcome label."
+  },
+  "ui_logs_state_timeout": {
+    "message": "超时",
+    "description": "Operation log outcome label."
+  },
+  "ui_logs_state_partial": {
+    "message": "部分失败",
+    "description": "Operation log outcome label."
+  },
+  "ui_logs_state_progress": {
+    "message": "进行中",
+    "description": "Operation log outcome label."
+  },
+  "ui_logs_state_warn": {
+    "message": "注意",
+    "description": "Operation log outcome label."
+  },
+  "ui_logs_filter_all": {
+    "message": "全部",
+    "description": "Operation log status filter."
+  },
+  "ui_logs_filter_label": {
+    "message": "按状态筛选",
+    "description": "Operation log status filter."
+  },
+  "ui_logs_filter_empty": {
+    "message": "没有符合筛选条件的记录",
+    "description": "Empty state when a status filter hides everything."
+  },
+  "ui_logs_state_unchanged": {
+    "message": "无变更",
+    "description": "Operation log outcome label: ran fine but nothing changed."
   }
 }

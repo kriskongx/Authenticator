@@ -28,6 +28,7 @@ import PreferencesPage from "./PreferencesPage.vue";
 import AdvisorPage from "./AdvisorPage.vue";
 import LoadingPage from "./LoadingPage.vue";
 import GroupsPage from "./GroupsPage.vue";
+import LogPage from "./LogPage.vue";
 
 const navigationPages = [
   "AddAccountPage",
@@ -35,6 +36,7 @@ const navigationPages = [
   "GroupsPage",
   "PreferencesPage",
   "SetPasswordPage",
+  "LogPage",
 ];
 
 export default Vue.extend({
@@ -69,6 +71,7 @@ export default Vue.extend({
     AdvisorPage,
     LoadingPage,
     GroupsPage,
+    LogPage,
   },
 });
 </script>

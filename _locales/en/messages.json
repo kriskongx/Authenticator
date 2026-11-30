@@ -394,7 +394,7 @@
     "description": "Backup success message"
   },
   "webdav_backup_failure": {
-    "message": "Backup failed. Please try again.",
+    "message": "Backup failed. See Settings → Operation log for details.",
     "description": "Backup failure message"
   },
   "webdav_restore_success": {
@@ -402,7 +402,7 @@
     "description": "Restore success message"
   },
   "webdav_restore_failure": {
-    "message": "Restore failed. Please try again.",
+    "message": "Restore failed. See Settings → Operation log for details.",
     "description": "Restore failure message"
   },
   "webdav_clear_before_restore": {
@@ -2140,5 +2140,141 @@
   "backup_failed_locked": {
     "message": "The vault is locked, so no encrypted backup was created.",
     "description": "Backup skipped because the vault is locked."
+  },
+  "ui_diagnostics": {
+    "message": "Diagnostics",
+    "description": "Operation log: ui_diagnostics"
+  },
+  "ui_logs_title": {
+    "message": "Operation log",
+    "description": "Operation log: ui_logs_title"
+  },
+  "ui_logs_subtitle": {
+    "message": "What happened during backups, restores and imports.",
+    "description": "Operation log: ui_logs_subtitle"
+  },
+  "ui_logs_section": {
+    "message": "Recent entries",
+    "description": "Operation log: ui_logs_section"
+  },
+  "ui_logs_row_desc": {
+    "message": "See why a backup or restore failed",
+    "description": "Operation log: ui_logs_row_desc"
+  },
+  "ui_logs_count": {
+    "message": "{count} entries",
+    "description": "Operation log: ui_logs_count"
+  },
+  "ui_logs_empty": {
+    "message": "Nothing recorded yet. Run a backup, restore or import and come back.",
+    "description": "Operation log: ui_logs_empty"
+  },
+  "ui_logs_refresh": {
+    "message": "Refresh",
+    "description": "Operation log: ui_logs_refresh"
+  },
+  "ui_logs_copy": {
+    "message": "Copy",
+    "description": "Operation log: ui_logs_copy"
+  },
+  "ui_logs_clear": {
+    "message": "Clear",
+    "description": "Operation log: ui_logs_clear"
+  },
+  "ui_logs_clear_confirm": {
+    "message": "Clear every log entry? This cannot be undone.",
+    "description": "Operation log: ui_logs_clear_confirm"
+  },
+  "ui_logs_cleared": {
+    "message": "Log cleared",
+    "description": "Operation log: ui_logs_cleared"
+  },
+  "ui_logs_copied": {
+    "message": "Log copied to the clipboard",
+    "description": "Operation log: ui_logs_copied"
+  },
+  "ui_logs_copy_failed": {
+    "message": "Copy failed, try again",
+    "description": "Operation log: ui_logs_copy_failed"
+  },
+  "ui_logs_scope_backup": {
+    "message": "Backup",
+    "description": "Operation log: ui_logs_scope_backup"
+  },
+  "ui_logs_scope_restore": {
+    "message": "Restore",
+    "description": "Operation log: ui_logs_scope_restore"
+  },
+  "ui_logs_scope_import": {
+    "message": "Import",
+    "description": "Operation log: ui_logs_scope_import"
+  },
+  "ui_logs_scope_export": {
+    "message": "Export",
+    "description": "Operation log: ui_logs_scope_export"
+  },
+  "ui_logs_scope_webdav": {
+    "message": "WebDAV",
+    "description": "Operation log: ui_logs_scope_webdav"
+  },
+  "ui_logs_scope_auth": {
+    "message": "Unlock",
+    "description": "Operation log: ui_logs_scope_auth"
+  },
+  "ui_logs_scope_local_import": {
+    "message": "Local import",
+    "description": "Operation log: ui_logs_scope_local_import"
+  },
+  "ui_logs_scope_api": {
+    "message": "API",
+    "description": "Operation log: ui_logs_scope_api"
+  },
+  "ui_logs_scope_app": {
+    "message": "App",
+    "description": "Operation log: ui_logs_scope_app"
+  },
+  "ui_logs_state_ok": {
+    "message": "done",
+    "description": "Operation log outcome label."
+  },
+  "ui_logs_state_failed": {
+    "message": "failed",
+    "description": "Operation log outcome label."
+  },
+  "ui_logs_state_skipped": {
+    "message": "skipped",
+    "description": "Operation log outcome label."
+  },
+  "ui_logs_state_timeout": {
+    "message": "timed out",
+    "description": "Operation log outcome label."
+  },
+  "ui_logs_state_partial": {
+    "message": "partly failed",
+    "description": "Operation log outcome label."
+  },
+  "ui_logs_state_progress": {
+    "message": "in progress",
+    "description": "Operation log outcome label."
+  },
+  "ui_logs_state_warn": {
+    "message": "warning",
+    "description": "Operation log outcome label."
+  },
+  "ui_logs_filter_all": {
+    "message": "All",
+    "description": "Operation log status filter."
+  },
+  "ui_logs_filter_label": {
+    "message": "Filter by status",
+    "description": "Operation log status filter."
+  },
+  "ui_logs_filter_empty": {
+    "message": "No entries match this filter",
+    "description": "Empty state when a status filter hides everything."
+  },
+  "ui_logs_state_unchanged": {
+    "message": "no change",
+    "description": "Operation log outcome label: ran fine but nothing changed."
   }
 }
