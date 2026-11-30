@@ -138,6 +138,7 @@
 import Vue from "vue";
 import { isSafari } from "../../browser";
 import { Encryption } from "../../models/encryption";
+import { logEvent } from "../../models/logs";
 import { EntryStorage } from "../../models/storage";
 import IconAdvisor from "../../../svg/lightbulb.svg";
 import IconInfo from "../../../svg/info.svg";
@@ -277,6 +278,9 @@ export default Vue.extend({
       try {
         const exportFile = await this.getExportFile();
         if (!exportFile) {
+          logEvent("warn", "export", "Export cancelled or not allowed", {
+            meta: { format: this.exportFormat },
+          });
           return;
         }
 
@@ -298,8 +302,19 @@ export default Vue.extend({
         link.click();
         document.body.removeChild(link);
         window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+        logEvent("info", "export", "Backup exported", {
+          meta: {
+            format: this.exportFormat,
+            encrypted: this.exportEncrypted,
+            bytes: exportFile.content.length,
+          },
+        });
       } catch (error) {
         console.error("Failed to export backup:", error);
+        logEvent("error", "export", "Backup export failed", {
+          detail: error,
+          meta: { format: this.exportFormat },
+        });
         this.$store.commit(
           "notification/alert",
           this.i18n.updateFailure || "Update failed."

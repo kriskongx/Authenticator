@@ -18,6 +18,7 @@ import { Qr } from "./store/Qr";
 import { Advisor } from "./store/Advisor";
 import { Groups } from "./store/Groups";
 import { Dropbox, Drive, OneDrive, isVaultLockedError } from "./models/backup";
+import { logEvent } from "./models/logs";
 import type { Encryption } from "./models/encryption";
 import {
   getWebDAVConfig,
@@ -570,6 +571,7 @@ async function runScheduledBackup(
     try {
       if (await provider.upload(encryption)) {
         uploaded = true;
+        logEvent("info", "backup", `${provider.label} backup uploaded`);
         continue;
       }
       if (
@@ -588,9 +590,22 @@ async function runScheduledBackup(
         UserSettings.commitItems();
       } else {
         console.warn(`[popup] ${provider.label} backup returned no result`);
+        logEvent(
+          "warn",
+          "backup",
+          `${provider.label} backup returned no result`
+        );
       }
     } catch (error) {
       console.error(`[popup] ${provider.label} backup failed`, error);
+      logEvent(
+        "error",
+        "backup",
+        isVaultLockedError(error)
+          ? `${provider.label} backup skipped: vault is locked`
+          : `${provider.label} backup failed`,
+        { detail: error }
+      );
       if (isVaultLockedError(error)) {
         locked = true;
       }

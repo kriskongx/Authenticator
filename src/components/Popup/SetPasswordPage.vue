@@ -245,6 +245,7 @@ import IconCode from "../../../svg/code.svg";
 import IconKey from "../../../svg/key-solid.svg";
 import IconLock from "../../../svg/lock.svg";
 import { isChromium } from "../../browser";
+import { logEvent } from "../../models/logs";
 import {
   createApiToken,
   getApiToken,
@@ -533,12 +534,18 @@ export default Vue.extend({
         }
 
         await this.$store.dispatch("accounts/changePassphrase", this.phrase);
+        logEvent("info", "auth", "Master password changed", {
+          meta: { mode: this.defaultEncryption ? "change" : "create" },
+        });
         await clearBiometricReauth();
         this.biometricVerified = false;
         this.$store.commit("notification/alert", this.i18n.updateSuccess);
         this.$store.commit("style/hideInfo");
       } catch (error) {
         console.error("Failed to change passphrase:", error);
+        logEvent("error", "auth", "Master password change failed", {
+          detail: error,
+        });
         this.$store.commit(
           "notification/alert",
           this.i18n.updateFailure || "Update failed."

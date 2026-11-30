@@ -57,6 +57,7 @@ import {
   unlockBiometricBackupKeys,
 } from "../../models/biometric-unlock";
 import { Encryption } from "../../models/encryption";
+import { logEvent } from "../../models/logs";
 import {
   applyDecryptedBackup,
   decryptParsedBackup,
@@ -209,6 +210,18 @@ export default ImportFeedbackMixin.extend({
         );
         const failedCount = parsedBackup.failedCount + skippedOnDecrypt;
         const succeededCount = result.importedEntryCount;
+        logEvent(
+          failedCount > 0 ? "warn" : "info",
+          "import",
+          failedCount > 0 ? "Backup imported with errors" : "Backup imported",
+          {
+            meta: {
+              source: "text",
+              imported: succeededCount,
+              failed: failedCount,
+            },
+          }
+        );
         this.importSummaryTitle =
           failedCount === 0
             ? this.i18n.ui_import_complete

@@ -37,6 +37,7 @@ import {
 } from "./models/biometric-unlock";
 import { isApiAccessEnabled, verifyApiToken } from "./models/api-access";
 import { importBackupContent, isVaultLocked } from "./models/import-api";
+import { logEvent } from "./models/logs";
 import {
   LOCAL_IMPORT_ALARM,
   getLocalImportInterval,
@@ -56,6 +57,7 @@ import {
   isBackupHourReached,
   pruneWebDAVBackups,
   uploadWebDAVBackup,
+  isWebDAVStatusError,
 } from "./models/webdav";
 
 type ContentTab = Pick<chrome.tabs.Tab, "id" | "windowId">;
@@ -1123,6 +1125,9 @@ async function runWebDAVAutoBackup(): Promise<void> {
     return;
   }
   webdavBackupInFlight = true;
+  // Kept outside the try so the failure log can report the schedule too.
+  let scheduledIntervalDays: number | undefined;
+  let scheduledHour: number | undefined;
   try {
     const config = await readWebDAVAutoBackupConfig().catch(() => null);
     if (!config) {
@@ -1132,10 +1137,12 @@ async function runWebDAVAutoBackup(): Promise<void> {
     const intervalDays = normalizeBackupIntervalDays(
       UserSettings.items.webdavBackupIntervalDays
     );
+    scheduledIntervalDays = intervalDays;
     if (!isWebDAVBackupDue(getClientDay(), lastDay, intervalDays)) {
       return;
     }
     const targetHour = normalizeBackupHour(UserSettings.items.webdavBackupHour);
+    scheduledHour = targetHour;
     if (!isBackupHourReached(targetHour)) {
       return;
     }
@@ -1161,10 +1168,27 @@ async function runWebDAVAutoBackup(): Promise<void> {
     UserSettings.items.webdavLastBackupTime = getClientDay();
     UserSettings.items.webdavLastAutoBackupAt = Date.now();
     await UserSettings.commitItems();
+    logEvent("info", "backup", "Scheduled WebDAV backup uploaded", {
+      meta: {
+        intervalDays: scheduledIntervalDays,
+        targetHour: scheduledHour === undefined ? "" : scheduledHour,
+      },
+    });
     await pruneWebDAVBackups(Number(UserSettings.items.webdavMaxBackups || 0));
     sendRuntimeMessage({ action: "webdavBackupUpdated" });
   } catch (error) {
     console.error("[background] WebDAV auto backup failed", error);
+    if (isWebDAVStatusError(error)) {
+      // Already logged with URL/status/server by uploadWebDAVBackup.
+      return;
+    }
+    logEvent("error", "backup", "Scheduled WebDAV backup failed", {
+      detail: error,
+      meta: {
+        intervalDays: scheduledIntervalDays,
+        targetHour: scheduledHour,
+      },
+    });
   } finally {
     webdavBackupInFlight = false;
   }
@@ -1208,6 +1232,26 @@ async function runLocalImportTick(
       }
       return;
     }
+    // 0 imported is a real outcome (everything already existed), so say so
+    // instead of reporting a plain success the user cannot interpret.
+    const noNewEntries =
+      result.importedEntryCount === 0 && result.failedCount === 0;
+    logEvent(
+      "info",
+      "local-import",
+      noNewEntries
+        ? "Native import finished with no new entries"
+        : "Imported a vault from the native host",
+      {
+        meta: {
+          imported: result.importedEntryCount,
+          failed: result.failedCount,
+          groups: result.importedGroupCount,
+          source: result.source,
+          manual,
+        },
+      }
+    );
     notifyEntriesUpdated();
   } finally {
     vaultImportInFlight = false;
@@ -1610,6 +1654,9 @@ async function uploadBackup(service: string) {
     const ok = await run();
     if (!ok) {
       console.warn(`[background] ${service} backup returned no result`);
+      logEvent("warn", "backup", `${service} backup returned no result`);
+    } else {
+      logEvent("info", "backup", `${service} backup uploaded`);
     }
   } catch (error) {
     // Surface the reason: a locked vault and a network failure are different.
@@ -1617,6 +1664,9 @@ async function uploadBackup(service: string) {
       `[background] ${service} backup failed:`,
       error instanceof Error ? error.message : String(error)
     );
+    logEvent("error", "backup", `${service} backup failed`, {
+      detail: error,
+    });
   }
 }
 

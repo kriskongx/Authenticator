@@ -1,5 +1,6 @@
 import { Encryption } from "./encryption";
 import { MAX_BACKUP_CONTENT_BYTES } from "./import-limits";
+import { logEvent } from "./logs";
 import { EntryStorage } from "./storage";
 import { UserSettings } from "./settings";
 
@@ -16,6 +17,16 @@ export type WebDAVFile = {
   size?: number;
   lastModified?: string;
 };
+
+function pickHeader(headers: string, name: string): string {
+  const match = new RegExp(`^${name}:\\s*(.+)$`, "im").exec(headers || "");
+  return match ? match[1].trim() : "";
+}
+
+/** Strips embedded credentials before a URL is written to the log. */
+function redactUrl(url: string): string {
+  return url.replace(/(:\/\/[^/\s:@]+:)[^/\s@]+@/, "$1***@");
+}
 
 type WebDAVResponse = {
   status: number;
@@ -49,6 +60,11 @@ export function getClientDay(now = Date.now()): number {
   return Math.floor(
     (date.getTime() - date.getTimezoneOffset() * 60000) / DAY_MS
   );
+}
+
+/** True when the server answered with an HTTP status we already logged in detail. */
+export function isWebDAVStatusError(error: unknown): boolean {
+  return error instanceof Error && error.name === "WebDAVStatusError";
 }
 
 /** Coerces a stored `webdavLastBackupTime` into a day ordinal (>= 0). */
@@ -461,6 +477,7 @@ export async function uploadWebDAVBackup(
 
   // Retry logic for handling 423 (Locked) status
   const maxRetries = 3;
+  let folderRepairTried = false;
   for (let attempt = 1; attempt <= maxRetries; attempt++) {
     if (options.signal?.aborted) {
       throw new Error("cancelled");
@@ -500,16 +517,82 @@ export async function uploadWebDAVBackup(
         continue;
       }
 
+      if (
+        !folderRepairTried &&
+        (response.status === 404 ||
+          response.status === 409 ||
+          response.status >= 500)
+      ) {
+        folderRepairTried = true;
+        const created = await ensureWebDAVDirectory(baseUrl, config, options);
+        logEvent(
+          created ? "info" : "warn",
+          "webdav",
+          created
+            ? "Created the WebDAV backup folder before retrying"
+            : "Could not create the WebDAV backup folder",
+          { meta: { url: redactUrl(baseUrl), status: response.status } }
+        );
+        continue;
+      }
+
+      if (
+        !folderRepairTried &&
+        (response.status === 404 ||
+          response.status === 409 ||
+          response.status >= 500)
+      ) {
+        folderRepairTried = true;
+        const created = await ensureWebDAVDirectory(baseUrl, config, options);
+        logEvent(
+          created ? "info" : "warn",
+          "webdav",
+          created
+            ? "Created the WebDAV backup folder before retrying"
+            : "Could not create the WebDAV backup folder",
+          { meta: { url: redactUrl(baseUrl), status: response.status } }
+        );
+        continue;
+      }
+
+      const body = (response.responseText || "").slice(0, 200);
+      const server = pickHeader(response.headers, "server");
+      const contentType = pickHeader(response.headers, "content-type");
       console.error(
-        `[WebDAV] Upload failed with status ${response.status}: ${response.statusText}`
+        `[WebDAV] Upload failed: PUT ${redactUrl(uploadUrl)} -> ` +
+          `${response.status} ${response.statusText}`,
+        server,
+        body
       );
-      return false;
+      logEvent("error", "webdav", "WebDAV upload rejected", {
+        meta: {
+          method: "PUT",
+          url: redactUrl(uploadUrl),
+          status: response.status,
+          server,
+          contentType,
+          bytes: backup.length,
+        },
+      });
+      // Throw instead of returning false so callers can log the real reason,
+      // and mark it so the retry loop does not hammer a deterministic failure.
+      const error = new Error(
+        `webdavStatus:${response.status} ${response.statusText} @ ${redactUrl(
+          uploadUrl
+        )}` + (body ? `\n${body}` : "")
+      );
+      error.name = "WebDAVStatusError";
+      throw error;
     } catch (error) {
       if (
         options.signal?.aborted ||
         (error instanceof Error && error.message === "cancelled")
       ) {
         throw new Error("cancelled");
+      }
+      if (error instanceof Error && error.name === "WebDAVStatusError") {
+        // 4xx/5xx will not change by retrying.
+        throw error;
       }
       if (attempt < maxRetries) {
         console.log(
@@ -728,6 +811,9 @@ export async function downloadWebDAVBackup(
   fileName: string,
   options: WebDAVTransferOptions = {}
 ): Promise<string> {
+  logEvent("info", "restore", "Downloading a WebDAV backup", {
+    meta: { fileName },
+  });
   const config = await getWebDAVConfig();
   if (!config.url || !config.username || !config.password) {
     throw new Error("Missing WebDAV configuration.");
@@ -875,6 +961,43 @@ export function getWebDAVClientPlatform(
     return "linux";
   }
   return "unknown";
+}
+
+/**
+ * Some servers (OpenList/AList, plain nginx + mod_dav) answer a PUT into a
+ * missing collection with 404/409/500. Creating the collection is idempotent:
+ * 201 means created, 405/301 mean it already exists or was redirected.
+ */
+async function ensureWebDAVDirectory(
+  baseUrl: string,
+  config: WebDAVConfig,
+  options: WebDAVTransferOptions = {}
+): Promise<boolean> {
+  try {
+    const response = await sendWebDAVRequest(
+      "MKCOL",
+      baseUrl,
+      config.username,
+      config.password,
+      "",
+      {},
+      {
+        preferDirect: true,
+        signal: options.signal,
+        timeout: WEBDAV_TRANSFER_TIMEOUT_MS,
+      }
+    );
+    return (
+      response.status === 201 ||
+      response.status === 200 ||
+      response.status === 204 ||
+      response.status === 301 ||
+      response.status === 405
+    );
+  } catch (error) {
+    console.warn("[WebDAV] MKCOL failed", error);
+    return false;
+  }
 }
 
 function buildWebDAVFileUrl(baseUrl: string, fileName: string) {

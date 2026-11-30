@@ -1,5 +1,6 @@
 import type { Encryption } from "./encryption";
 import { applyDecryptedBackup, decryptParsedBackup } from "./import-service";
+import { logEvent } from "./logs";
 import { parseBackupContentOffThread } from "./import-worker-client";
 import { EntryStorage } from "./storage";
 
@@ -55,6 +56,9 @@ export async function restoreBackupContent(
   );
 
   try {
+    logEvent("info", "restore", "Restoring a backup", {
+      meta: { clearFirst },
+    });
     onProgress?.(48, "ui_progress_parsing_backup");
     const parsed = await parseBackupContentOffThread(content, {
       signal,
